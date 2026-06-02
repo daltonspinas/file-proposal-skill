@@ -1,0 +1,178 @@
+{
+  "id": "full-stack-project-invite",
+  "title": "Project Invite Flow Proposal",
+  "summary": "Adds an invitation flow that lets project admins invite collaborators by email and lets invitees accept from a signed link.",
+  "scope": {
+    "featureName": "Project Invites",
+    "goal": "Let admins invite collaborators and let invitees accept a project invitation from a signed link.",
+    "assumptions": [
+      "The app already has authenticated project admins.",
+      "The mail service abstraction already exists."
+    ],
+    "nonGoals": [
+      "Billing seat enforcement.",
+      "Bulk invite import.",
+      "Custom email template editing."
+    ]
+  },
+  "files": [
+    {
+      "id": "invite-model",
+      "path": "src/server/models/projectInvite.ts",
+      "status": "new",
+      "fileType": "model",
+      "purpose": "Represent pending project invitations in storage.",
+      "rationale": "Invite state needs durable tracking for acceptance, expiry, and auditing.",
+      "changeSummary": "Define the invite shape, status values, expiry field, and lookup helpers."
+    },
+    {
+      "id": "invite-schema",
+      "path": "src/shared/schemas/projectInvite.ts",
+      "status": "new",
+      "fileType": "schema",
+      "purpose": "Validate invite creation and acceptance payloads.",
+      "rationale": "Shared schemas keep API and client validation aligned.",
+      "changeSummary": "Add request and response schemas for create and accept operations."
+    },
+    {
+      "id": "invite-api",
+      "path": "src/server/routes/projectInvites.ts",
+      "status": "new",
+      "fileType": "service",
+      "purpose": "Expose endpoints for creating and accepting project invites.",
+      "rationale": "Invite behavior needs authorization, validation, persistence, and mail dispatch in one route module.",
+      "changeSummary": "Add POST create and POST accept handlers using the model and schema."
+    },
+    {
+      "id": "invite-client",
+      "path": "src/client/api/projectInvites.ts",
+      "status": "new",
+      "fileType": "api-client",
+      "purpose": "Call invite endpoints from client screens.",
+      "rationale": "Centralizing request code keeps UI components focused on interaction state.",
+      "changeSummary": "Add createInvite and acceptInvite client helpers."
+    },
+    {
+      "id": "settings-page",
+      "path": "src/client/pages/ProjectSettings.tsx",
+      "status": "modified",
+      "fileType": "component",
+      "purpose": "Provide the admin entry point for inviting collaborators.",
+      "rationale": "Project settings is the existing location for membership management.",
+      "changeSummary": "Render the invite form and show pending invite feedback."
+    },
+    {
+      "id": "accept-page",
+      "path": "src/client/pages/AcceptInvite.tsx",
+      "status": "new",
+      "fileType": "component",
+      "purpose": "Let invitees accept a project invitation from a signed token link.",
+      "rationale": "Invite acceptance has a distinct unauthenticated-to-authenticated user journey.",
+      "changeSummary": "Add a page that reads the token, calls the accept API, and displays status."
+    }
+  ],
+  "dependencies": [
+    {
+      "id": "api-validates-schema",
+      "fromFileId": "invite-api",
+      "toFileId": "invite-schema",
+      "relationship": "validates",
+      "description": "Route handlers validate create and accept payloads with the shared schema.",
+      "strength": "required"
+    },
+    {
+      "id": "api-writes-model",
+      "fromFileId": "invite-api",
+      "toFileId": "invite-model",
+      "relationship": "writes",
+      "description": "Route handlers create and update invite records.",
+      "strength": "required"
+    },
+    {
+      "id": "client-calls-api",
+      "fromFileId": "invite-client",
+      "toFileId": "invite-api",
+      "relationship": "calls",
+      "description": "Client helpers call the invite route endpoints.",
+      "strength": "required"
+    },
+    {
+      "id": "settings-uses-client",
+      "fromFileId": "settings-page",
+      "toFileId": "invite-client",
+      "relationship": "calls",
+      "description": "The settings page submits invite requests through the API client.",
+      "strength": "required"
+    },
+    {
+      "id": "accept-uses-client",
+      "fromFileId": "accept-page",
+      "toFileId": "invite-client",
+      "relationship": "calls",
+      "description": "The accept page submits invite tokens through the API client.",
+      "strength": "required"
+    }
+  ],
+  "userFlows": [
+    {
+      "id": "admin-sends-invite",
+      "name": "Admin sends invite",
+      "actor": "Project admin",
+      "goal": "Invite a collaborator to join the project.",
+      "steps": [
+        {
+          "order": 1,
+          "description": "The admin opens project settings and enters an email address.",
+          "fileIds": ["settings-page"],
+          "dependencyIds": []
+        },
+        {
+          "order": 2,
+          "description": "The settings page calls the client helper to create an invite.",
+          "fileIds": ["settings-page", "invite-client"],
+          "dependencyIds": ["settings-uses-client"]
+        },
+        {
+          "order": 3,
+          "description": "The server validates the request and writes a pending invite record.",
+          "fileIds": ["invite-api", "invite-schema", "invite-model"],
+          "dependencyIds": ["client-calls-api", "api-validates-schema", "api-writes-model"]
+        }
+      ],
+      "touchedFileIds": ["settings-page", "invite-client", "invite-api", "invite-schema", "invite-model"],
+      "dependencyIds": ["settings-uses-client", "client-calls-api", "api-validates-schema", "api-writes-model"]
+    },
+    {
+      "id": "invitee-accepts",
+      "name": "Invitee accepts invite",
+      "actor": "Invitee",
+      "goal": "Join a project from an invitation link.",
+      "steps": [
+        {
+          "order": 1,
+          "description": "The invitee opens the signed acceptance link.",
+          "fileIds": ["accept-page"],
+          "dependencyIds": []
+        },
+        {
+          "order": 2,
+          "description": "The accept page sends the token through the API client.",
+          "fileIds": ["accept-page", "invite-client"],
+          "dependencyIds": ["accept-uses-client"]
+        },
+        {
+          "order": 3,
+          "description": "The server validates and marks the invite accepted.",
+          "fileIds": ["invite-api", "invite-schema", "invite-model"],
+          "dependencyIds": ["client-calls-api", "api-validates-schema", "api-writes-model"]
+        }
+      ],
+      "touchedFileIds": ["accept-page", "invite-client", "invite-api", "invite-schema", "invite-model"],
+      "dependencyIds": ["accept-uses-client", "client-calls-api", "api-validates-schema", "api-writes-model"]
+    }
+  ],
+  "validation": {
+    "status": "valid",
+    "checks": []
+  }
+}

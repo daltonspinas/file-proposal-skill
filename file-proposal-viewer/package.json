@@ -1,0 +1,41 @@
+{
+  "name": "file-proposal-viewer",
+  "version": "0.1.0",
+  "description": "Dependency-free CLI for validating file proposal manifests and rendering interactive HTML review viewers.",
+  "type": "module",
+  "types": "./types/proposal-manifest.d.ts",
+  "bin": {
+    "file-proposal-viewer": "./bin/file-proposal-viewer.mjs"
+  },
+  "files": [
+    ".claude-plugin",
+    "agents",
+    "bin",
+    "examples",
+    "schema",
+    "skills",
+    "src",
+    "types",
+    "README.md"
+  ],
+  "scripts": {
+    "validate:examples": "node bin/file-proposal-viewer.mjs validate examples/basic.manifest.json && node bin/file-proposal-viewer.mjs validate examples/full-stack.manifest.json",
+    "render:example": "node bin/file-proposal-viewer.mjs render examples/basic.manifest.json --out examples/basic.viewer.html"
+  },
+  "keywords": [
+    "agent-skill",
+    "skills",
+    "file-proposal",
+    "proposal-viewer",
+    "llm-workflow"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/daltonspinas/file-proposal-skill.git"
+  },
+  "homepage": "https://github.com/daltonspinas/file-proposal-skill#readme",
+  "bugs": {
+    "url": "https://github.com/daltonspinas/file-proposal-skill/issues"
+  },
+  "license": "MIT"
+}

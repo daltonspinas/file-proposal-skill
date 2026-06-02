@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/daltonspinas/file-proposal-skill/blob/main/file-proposal-viewer/schema/proposal-manifest.schema.json",
+  "title": "File Proposal Manifest",
+  "type": "object",
+  "required": ["id", "title", "summary", "scope", "files", "dependencies", "userFlows", "validation"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "title": { "type": "string", "minLength": 1 },
+    "summary": { "type": "string", "minLength": 1 },
+    "scope": { "$ref": "#/$defs/proposalScope" },
+    "files": { "type": "array", "items": { "$ref": "#/$defs/proposedFile" } },
+    "dependencies": { "type": "array", "items": { "$ref": "#/$defs/fileDependency" } },
+    "userFlows": { "type": "array", "items": { "$ref": "#/$defs/userFlow" } },
+    "validation": { "$ref": "#/$defs/proposalValidation" }
+  },
+  "$defs": {
+    "proposalScope": {
+      "type": "object",
+      "required": ["featureName", "goal", "assumptions", "nonGoals"],
+      "additionalProperties": false,
+      "properties": {
+        "featureName": { "type": "string", "minLength": 1 },
+        "goal": { "type": "string", "minLength": 1 },
+        "assumptions": { "type": "array", "items": { "type": "string" } },
+        "nonGoals": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "proposedFile": {
+      "type": "object",
+      "required": ["id", "path", "status", "fileType", "purpose", "rationale", "changeSummary"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "path": { "type": "string", "minLength": 1 },
+        "status": { "enum": ["new", "modified", "deleted"] },
+        "fileType": { "enum": ["component", "service", "store", "model", "schema", "api-client", "test", "style", "config", "other"] },
+        "purpose": { "type": "string", "minLength": 1 },
+        "rationale": { "type": "string", "minLength": 1 },
+        "changeSummary": { "type": "string", "minLength": 1 },
+        "implementationNotes": { "type": "array", "items": { "type": "string" } },
+        "risks": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "fileDependency": {
+      "type": "object",
+      "required": ["id", "fromFileId", "toFileId", "relationship", "description", "strength"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "fromFileId": { "type": "string", "minLength": 1 },
+        "toFileId": { "type": "string", "minLength": 1 },
+        "relationship": { "enum": ["imports", "renders", "injects", "calls", "reads", "writes", "validates", "routes-to", "uses-type", "other"] },
+        "description": { "type": "string", "minLength": 1 },
+        "strength": { "enum": ["required", "optional"] }
+      }
+    },
+    "userFlow": {
+      "type": "object",
+      "required": ["id", "name", "actor", "goal", "steps", "touchedFileIds", "dependencyIds"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "actor": { "type": "string", "minLength": 1 },
+        "goal": { "type": "string", "minLength": 1 },
+        "steps": { "type": "array", "items": { "$ref": "#/$defs/userFlowStep" } },
+        "touchedFileIds": { "type": "array", "items": { "type": "string" } },
+        "dependencyIds": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "userFlowStep": {
+      "type": "object",
+      "required": ["order", "description", "fileIds"],
+      "additionalProperties": false,
+      "properties": {
+        "order": { "type": "number" },
+        "description": { "type": "string", "minLength": 1 },
+        "fileIds": { "type": "array", "items": { "type": "string" } },
+        "dependencyIds": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "proposalValidation": {
+      "type": "object",
+      "required": ["status", "checks"],
+      "additionalProperties": false,
+      "properties": {
+        "status": { "enum": ["not-validated", "valid", "warning", "invalid"] },
+        "checks": { "type": "array", "items": { "$ref": "#/$defs/validationCheck" } }
+      }
+    },
+    "validationCheck": {
+      "type": "object",
+      "required": ["id", "severity", "category", "message"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "severity": { "enum": ["info", "warning", "error"] },
+        "category": { "enum": ["schema", "missing-purpose", "missing-dependency", "orphan-file", "invalid-flow", "path-conflict", "architecture", "other"] },
+        "message": { "type": "string", "minLength": 1 },
+        "fileIds": { "type": "array", "items": { "type": "string" } },
+        "dependencyIds": { "type": "array", "items": { "type": "string" } },
+        "flowIds": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

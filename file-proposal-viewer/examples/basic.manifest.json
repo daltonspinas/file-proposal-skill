@@ -1,0 +1,97 @@
+{
+  "id": "basic-theme-toggle",
+  "title": "Theme Toggle Proposal",
+  "summary": "Adds a small theme toggle feature with persisted user preference and a focused test.",
+  "scope": {
+    "featureName": "Theme Toggle",
+    "goal": "Let users switch between light and dark themes and persist the selected preference.",
+    "assumptions": [
+      "The app already has a client-side React entry point."
+    ],
+    "nonGoals": [
+      "Changing the application design system.",
+      "Adding server-side user preferences."
+    ]
+  },
+  "files": [
+    {
+      "id": "theme-toggle",
+      "path": "src/components/ThemeToggle.tsx",
+      "status": "new",
+      "fileType": "component",
+      "purpose": "Render a button that switches between light and dark themes.",
+      "rationale": "A dedicated component keeps theme UI isolated and reusable.",
+      "changeSummary": "Create a client component that reads the current theme and toggles it on click.",
+      "implementationNotes": [
+        "Use an accessible button label that reflects the next action."
+      ],
+      "risks": [
+        "Theme flash can occur if the app does not initialize the saved theme before paint."
+      ]
+    },
+    {
+      "id": "theme-service",
+      "path": "src/services/themePreference.ts",
+      "status": "new",
+      "fileType": "service",
+      "purpose": "Read and write the user's theme preference.",
+      "rationale": "Storage access should be kept out of the UI component.",
+      "changeSummary": "Add small helpers for getting, setting, and validating theme values."
+    },
+    {
+      "id": "theme-test",
+      "path": "src/components/ThemeToggle.test.tsx",
+      "status": "new",
+      "fileType": "test",
+      "purpose": "Verify the theme toggle updates the preference when clicked.",
+      "rationale": "The behavior is user-visible and should be protected from regression.",
+      "changeSummary": "Add a focused component test for toggling and persistence calls."
+    }
+  ],
+  "dependencies": [
+    {
+      "id": "toggle-uses-service",
+      "fromFileId": "theme-toggle",
+      "toFileId": "theme-service",
+      "relationship": "calls",
+      "description": "The component calls the preference helpers to load and save the theme.",
+      "strength": "required"
+    },
+    {
+      "id": "test-renders-toggle",
+      "fromFileId": "theme-test",
+      "toFileId": "theme-toggle",
+      "relationship": "renders",
+      "description": "The test renders the toggle and asserts behavior through user interaction.",
+      "strength": "required"
+    }
+  ],
+  "userFlows": [
+    {
+      "id": "user-switches-theme",
+      "name": "User switches theme",
+      "actor": "Signed-in or anonymous user",
+      "goal": "Change the visual theme for the current browser.",
+      "steps": [
+        {
+          "order": 1,
+          "description": "The user clicks the theme toggle button.",
+          "fileIds": ["theme-toggle"],
+          "dependencyIds": []
+        },
+        {
+          "order": 2,
+          "description": "The component saves the next theme through the preference service.",
+          "fileIds": ["theme-toggle", "theme-service"],
+          "dependencyIds": ["toggle-uses-service"]
+        }
+      ],
+      "touchedFileIds": ["theme-toggle", "theme-service"],
+      "dependencyIds": ["toggle-uses-service"]
+    }
+  ],
+  "validation": {
+    "status": "valid",
+    "checks": []
+  }
+}
