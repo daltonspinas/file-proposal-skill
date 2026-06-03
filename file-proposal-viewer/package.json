@@ -5,7 +5,7 @@
   "type": "module",
   "types": "./types/proposal-manifest.d.ts",
   "bin": {
-    "file-proposal-viewer": "./bin/file-proposal-viewer.mjs"
+    "file-proposal-viewer": "bin/file-proposal-viewer.mjs"
   },
   "files": [
     ".claude-plugin",
